@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Verify Certificate – EventHub{% endblock %}
+{% block content %}
+<section class="auth"><div class="panel big-radius">
+  <h1>Verify certificate</h1><p class="muted">Enter the certificate ID printed on the certificate.</p>
+  <form method="post" class="form inline"><input name="code" value="{{ code }}" placeholder="CERT-1A2B3C4D" required><button class="btn">Verify</button></form>
+  {% if code and result %}<p class="flash ok">Valid certificate: {{ result.name }} ({{ result.usn }}) – {{ result.title }}.</p>
+  {% elif code %}<p class="flash error">No approved certificate found with this ID.</p>{% endif %}
+</div></section>
+{% endblock %}

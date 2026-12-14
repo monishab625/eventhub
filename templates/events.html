@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import card with context %}
+{% block title %}Explore Events – EventHub{% endblock %}
+{% block content %}
+<section><h1>Explore events</h1>
+  <form class="search" method="get"><input name="q" value="{{ text }}" placeholder="Search events by name…">
+    {% if cat != 'All' %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}</form>
+  <div class="chips">
+    <a class="chip {{ 'on' if cat == 'All' }}" href="{{ url_for('events', q=text) }}">All</a>
+    {% for c in CATEGORIES %}<a class="chip {{ 'on' if cat == c }}" href="{{ url_for('events', cat=c, q=text) }}">{{ c }}</a>{% endfor %}
+  </div>
+  <div class="grid">{% for e in events %}{{ card(e) }}{% else %}<p class="muted">No events match your search.</p>{% endfor %}</div>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import card with context %}
+{% block content %}
+<section class="hero">
+  <p class="welcome">Welcome to EventHub</p>
+  <h1>Every campus event, <span>one ticket away</span></h1>
+  <p class="lead">Discover events, register in seconds, check in with a QR ticket and earn verified certificates.</p>
+  <div class="actions"><a class="btn" href="{{ url_for('events') }}">Explore events</a><a class="btn ghost" href="{{ url_for('register') }}">Create account</a></div>
+</section>
+
+{% if featured %}
+<section><h2>Featured events</h2><div class="grid one">{{ card(featured) }}</div></section>
+{% endif %}
+
+<section><h2>Upcoming events</h2>
+  <div class="grid">{% for e in upcoming %}{{ card(e) }}{% else %}<p class="muted">No upcoming events yet.</p>{% endfor %}</div>
+</section>
+
+<section><h2>Event categories</h2>
+  <div class="chips">{% for c in CATEGORIES %}<a class="chip" href="{{ url_for('events', cat=c) }}">{{ c }}</a>{% endfor %}</div>
+</section>
+
+<section><h2>How it works</h2>
+  <div class="grid steps">
+    <div class="panel"><b>1</b><p>Create your student account</p></div>
+    <div class="panel"><b>2</b><p>Register for an event</p></div>
+    <div class="panel"><b>3</b><p>Show your QR ticket at the venue</p></div>
+    <div class="panel"><b>4</b><p>Give feedback and get your certificate</p></div>
+  </div>
+</section>
+
+<section class="panel two" id="about">
+  <div><h2>About EventHub</h2><p class="muted">The official campus event platform: tickets, attendance, feedback and certificates in one place.</p></div>
+  <div id="contact"><h2>Contact</h2>
+    <p class="muted">Student Activity Centre, Main Campus · events@eventhub.example · +91 80 0000 0000</p>
+    <form method="post" action="{{ url_for('contact') }}" class="form">
+      <input name="name" placeholder="Your name" required>
+      <input name="email" type="email" placeholder="Your email" required>
+      <textarea name="body" placeholder="Your message" required></textarea>
+      <button class="btn">Send message</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

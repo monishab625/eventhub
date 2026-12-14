@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ e.title }} – EventHub{% endblock %}
+{% block content %}
+<section class="detail">
+  <div class="banner tall cat-{{ e.category|lower }}"><span class="tag">{{ e.category }}</span><span class="big">{{ ICONS[e.category] }}</span></div>
+  <div class="panel">
+    <p class="date">📅 {{ e.start|dt }}</p>
+    <h1>{{ e.title }}</h1>
+    <p>{{ e.description }}</p>
+    <p class="muted">📍 {{ e.venue }}</p>
+    <p class="muted">👥 {{ e.reg_count }} registered · {{ e.seats_left }} of {{ e.seats }} seats left{% if e.avg_rating %} · ⭐ {{ e.avg_rating }} ({{ e.fb_count }}){% endif %}</p>
+    {% if e.completed %}<p class="flash ok">This event is completed.</p>
+    {% elif reg %}<a class="btn" href="{{ url_for('dashboard', tab='tickets') }}">You are registered – view ticket</a>
+    {% elif not g.user %}<a class="btn" href="{{ url_for('login') }}">Sign in to register</a>
+    {% elif g.user.role == 'student' %}
+      <form method="post" action="{{ url_for('register_event', id=e.id) }}"><button class="btn" {{ 'disabled' if e.seats_left <= 0 }}>{{ 'Sold out' if e.seats_left <= 0 else 'Register for this event' }}</button></form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

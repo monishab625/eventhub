@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Admin' if admin else 'Student' }} Registration – EventHub{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="panel big-radius">
+    <div class="tabs">
+      <a class="{{ '' if admin else 'on' }}" href="{{ url_for('register', role='student') }}">Student</a>
+      <a class="{{ 'on' if admin }}" href="{{ url_for('register', role='admin') }}">Admin</a>
+    </div>
+    <h1>{{ 'Create admin account' if admin else 'Create student account' }}</h1>
+    <form method="post" action="{{ url_for('register', role='admin' if admin else 'student') }}" class="form">
+      <label>Full name<input name="name" required></label>
+      {% if not admin %}<label>USN<input name="usn" placeholder="1KT24IS032" required></label>{% endif %}
+      <label>Email<input name="email" type="email" required></label>
+      {% if not admin %}
+      <label>Department<select name="dept">{% for d in DEPTS %}<option>{{ d }}</option>{% endfor %}</select></label>
+      <label>Year of study<select name="year">{% for y in YEARS %}<option>{{ y }}</option>{% endfor %}</select></label>
+      {% else %}
+      <label>Admin code<input name="code" type="password" placeholder="Secret code from the project owner" required></label>
+      {% endif %}
+      <label>Password (6+ characters)<input name="password" type="password" minlength="6" required></label>
+      <button class="btn block">Create {{ 'admin' if admin else 'student' }} account</button>
+    </form>
+    <p class="muted center">Already registered? <a href="{{ url_for('login', role='admin' if admin else 'student') }}">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}

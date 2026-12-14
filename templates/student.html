@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard – EventHub{% endblock %}
+{% block content %}
+{% set tabs = [('overview','Overview'),('registrations','Registrations'),('tickets','Tickets'),('attendance','Attendance'),('feedback','Feedback'),('certificates','Certificates'),('profile','Profile')] %}
+<div class="layout">
+  <aside class="side panel">
+    {% for k, label in tabs %}<a class="{{ 'on' if tab == k }}" href="{{ url_for('dashboard', tab=k) }}">{{ label }}</a>{% endfor %}
+    <a href="{{ url_for('events') }}">Explore Events</a><a href="{{ url_for('logout') }}">Logout</a>
+  </aside>
+  <div class="content">
+    <div class="title-bar"><h1>{{ dict(tabs).get(tab, 'Overview') }}</h1>{% if tab == 'overview' %}<p>Welcome back, {{ g.user.name }}</p>{% endif %}</div>
+
+    {% if tab == 'overview' %}
+      <div class="grid stats">
+        <div class="panel stat"><span>Total registrations</span><b>{{ stats.total }}</b></div>
+        <div class="panel stat"><span>Events attended</span><b>{{ stats.attended }}</b><small>of {{ stats.total }} registered</small></div>
+        <div class="panel stat"><span>Certificates available</span><b>{{ stats.certs }}</b></div>
+        <div class="panel stat"><span>Upcoming events</span><b>{{ stats.upcoming }}</b></div>
+      </div>
+      <h2>Upcoming registered events</h2>
+      {% for r in regs if not r.completed %}<div class="panel row-item"><b>{{ r.title }}</b><span class="muted">{{ r.start|dt }} · {{ r.venue }}</span></div>
+      {% else %}<p class="muted">You have not registered for any upcoming event yet.</p>{% endfor %}
+      <h2>Recommended events</h2>
+      {% from "macros.html" import card with context %}
+      <div class="grid">{% for e in recommended %}{{ card(e) }}{% else %}<p class="muted">You have registered for everything. Nice!</p>{% endfor %}</div>
+
+    {% elif tab == 'registrations' %}
+      {% for r in regs %}<div class="panel row-item"><div><b>{{ r.title }}</b><br><span class="muted">{{ r.start|dt }} · {{ r.venue }}</span></div>
+        {% if not r.attended and not r.completed %}<form method="post" action="{{ url_for('cancel', id=r.id) }}"><button class="btn small ghost">Cancel</button></form>{% endif %}</div>
+      {% else %}<p class="muted">No registrations yet. <a href="{{ url_for('events') }}">Explore events</a></p>{% endfor %}
+
+    {% elif tab == 'tickets' %}
+      <div class="grid">{% for r in regs %}<div class="panel ticket"><b>{{ r.title }}</b><p class="muted">{{ r.start|dt }}<br>{{ r.venue }}</p>
+        <div class="qr">{{ qrs[r.id]|safe }}</div><p class="code">{{ r.ticket }}</p><p class="muted">Show this QR at the venue</p>
+        <div class="actions"><a class="btn small" href="{{ url_for('ticket', id=r.id) }}">Open ticket</a><a class="btn small ghost" href="{{ url_for('ticket_download', id=r.id) }}">Download</a></div></div>
+      {% else %}<p class="muted">Register for an event to get your QR ticket.</p>{% endfor %}</div>
+
+    {% elif tab == 'attendance' %}
+      {% for r in regs %}<div class="panel row-item"><div><b>{{ r.title }}</b><br><span class="muted">{{ r.start|dt }}</span></div>
+        <span class="pill {{ 'good' if r.attended }}">{{ 'Present' if r.attended else 'Not marked' }}</span></div>
+      {% else %}<p class="muted">No attendance records yet.</p>{% endfor %}
+
+    {% elif tab == 'feedback' %}
+      {% for r in regs if r.attended %}<div class="panel"><b>{{ r.title }}</b>
+        {% if r.has_fb %}<p class="muted">Feedback submitted. Thank you!</p>
+        {% else %}<form method="post" action="{{ url_for('feedback', event_id=r.event_id) }}" class="form">
+          <label>Rating<select name="rating">{% for n in [5,4,3,2,1] %}<option value="{{ n }}">{{ n }} ★</option>{% endfor %}</select></label>
+          <label>Comments<textarea name="comment" placeholder="What did you like? What can improve?"></textarea></label>
+          <button class="btn">Submit feedback</button></form>{% endif %}</div>
+      {% else %}<p class="muted">Feedback opens after the admin marks your attendance.</p>{% endfor %}
+
+    {% elif tab == 'certificates' %}
+      {% for c in certs %}<div class="panel row-item"><div><b>{{ c.title }}</b><br><span class="muted">Code {{ c.code }}</span></div>
+        {% if c.approved %}<a class="btn small" href="{{ url_for('certificate', code=c.code) }}">View / Print</a>{% else %}<span class="pill">Waiting for admin approval</span>{% endif %}</div>
+      {% else %}<p class="muted">Attend an event and submit feedback to request a certificate.</p>{% endfor %}
+
+    {% elif tab == 'profile' %}
+      <div class="panel"><form method="post" action="{{ url_for('profile') }}" class="form">
+        <label>Full name<input name="name" value="{{ g.user.name }}" required></label>
+        <label>USN<input value="{{ g.user.usn }}" disabled></label><small class="muted">Your USN cannot be changed.</small>
+        <label>Email<input value="{{ g.user.email }}" disabled></label>
+        <label>Department<select name="dept">{% for d in DEPTS %}<option {{ 'selected' if d == g.user.dept }}>{{ d }}</option>{% endfor %}</select></label>
+        <label>Year of study<select name="year">{% for y in YEARS %}<option {{ 'selected' if y == g.user.year }}>{{ y }}</option>{% endfor %}</select></label>
+        <button class="btn">Save profile</button></form></div>
+      <div class="panel"><h2>Change password</h2><form method="post" action="{{ url_for('password') }}" class="form">
+        <label>Current password<input type="password" name="current" required></label>
+        <label>New password<input type="password" name="new" required></label>
+        <label>Confirm new password<input type="password" name="confirm" required></label>
+        <button class="btn ghost">Change password</button></form></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

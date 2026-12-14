@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel – EventHub{% endblock %}
+{% block content %}
+{% set tabs = [('overview','Overview'),('events','Events'),('attendance','Attendance'),('feedback','Feedback'),('certificates','Certificates'),('messages','Messages')] %}
+<div class="layout">
+  <aside class="side panel">
+    {% for k, label in tabs %}<a class="{{ 'on' if tab == k }}" href="{{ url_for('admin_panel', tab=k) }}">{{ label }}</a>{% endfor %}
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </aside>
+  <div class="content">
+    <div class="title-bar"><h1>{{ dict(tabs).get(tab, 'Overview') }}</h1></div>
+
+    {% if tab == 'overview' %}
+      <div class="grid stats">
+        <div class="panel stat"><span>Students</span><b>{{ stats.students }}</b></div>
+        <div class="panel stat"><span>Events</span><b>{{ stats.events }}</b></div>
+        <div class="panel stat"><span>Registrations</span><b>{{ stats.regs }}</b></div>
+        <div class="panel stat"><span>Attended</span><b>{{ stats.attended }}</b></div>
+        <div class="panel stat"><span>Certificates to approve</span><b>{{ stats.pending }}</b></div>
+      </div>
+
+    {% elif tab == 'events' %}
+      <div class="panel"><h2>{{ 'Edit event' if edit else 'Create event' }}</h2>
+        <form method="post" action="{{ url_for('save_event') }}" class="form">
+          {% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
+          <label>Title<input name="title" value="{{ edit.title if edit }}" required></label>
+          <label>Category<select name="category">{% for c in CATEGORIES %}<option {{ 'selected' if edit and edit.category == c }}>{{ c }}</option>{% endfor %}</select></label>
+          <label>Description<textarea name="description" required>{{ edit.description if edit }}</textarea></label>
+          <label>Venue<input name="venue" value="{{ edit.venue if edit }}" required></label>
+          <label>Date and time<input type="datetime-local" name="start" value="{{ edit.start.replace(' ', 'T') if edit }}" required></label>
+          <label>Total seats<input type="number" name="seats" min="1" value="{{ edit.seats if edit else 100 }}" required></label>
+          <button class="btn">{{ 'Save changes' if edit else 'Create event' }}</button></form></div>
+      {% for e in events %}<div class="panel row-item"><div><b>{{ e.title }}</b> {% if e.completed %}<span class="pill">Completed</span>{% endif %}<br>
+        <span class="muted">{{ e.start|dt }} · {{ e.reg_count }}/{{ e.seats }} registered</span></div>
+        <div class="row">
+          <a class="btn small ghost" href="{{ url_for('admin_panel', tab='events', edit=e.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('event_action', id=e.id, action='toggle') }}"><button class="btn small ghost">{{ 'Reopen' if e.completed else 'Mark completed' }}</button></form>
+          <form method="post" action="{{ url_for('event_action', id=e.id, action='delete') }}" onsubmit="return confirm('Delete this event?')"><button class="btn small danger">Delete</button></form>
+        </div></div>{% endfor %}
+
+    {% elif tab == 'attendance' %}
+      <div class="panel"><form method="post" action="{{ url_for('checkin') }}" class="form inline">
+        <input name="ticket" placeholder="Enter ticket code, e.g. EH-1A2B3C4D" required><button class="btn">Mark present</button></form></div>
+      {% for r in regs %}<div class="panel row-item"><div><b>{{ r.name }}</b> <span class="muted">{{ r.usn }}</span><br><span class="muted">{{ r.title }} · {{ r.ticket }}</span></div>
+        <form method="post" action="{{ url_for('attendance', id=r.id) }}"><button class="btn small {{ '' if r.attended else 'ghost' }}">{{ 'Present ✓' if r.attended else 'Mark present' }}</button></form></div>
+      {% else %}<p class="muted">No registrations yet.</p>{% endfor %}
+
+    {% elif tab == 'feedback' %}
+      {% for f in fbs %}<div class="panel"><b>{{ f.title }}</b> · ⭐ {{ f.rating }}<p class="muted">{{ f.name }}: {{ f.comment or 'No comment' }}</p></div>
+      {% else %}<p class="muted">No feedback yet.</p>{% endfor %}
+
+    {% elif tab == 'certificates' %}
+      {% for c in certs %}<div class="panel row-item"><div><b>{{ c.name }}</b> <span class="muted">{{ c.usn }}</span><br><span class="muted">{{ c.title }} · {{ c.code }}</span></div>
+        <form method="post" action="{{ url_for('certificate_action', id=c.id, action='revoke' if c.approved else 'approve') }}">
+          <button class="btn small {{ 'ghost' if c.approved }}">{{ 'Approved ✓ (undo)' if c.approved else 'Approve & send' }}</button></form></div>
+      {% else %}<p class="muted">Certificate requests appear here after students give feedback.</p>{% endfor %}
+
+    {% elif tab == 'messages' %}
+      {% for m in msgs %}<div class="panel"><b>{{ m.name }}</b> <span class="muted">{{ m.email }}</span><p>{{ m.body }}</p></div>
+      {% else %}<p class="muted">No messages yet.</p>{% endfor %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

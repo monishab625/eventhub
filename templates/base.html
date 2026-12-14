@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EventHub – Student Event Management{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="{{ url_for('index') }}"><span class="logo-icon">🎟</span>EventHub
+    {% if g.user and g.user.role == 'student' %}<small class="pill">Student</small>{% endif %}
+    {% if g.user and g.user.role == 'admin' %}<small class="pill">Admin</small>{% endif %}</a>
+  <nav id="links">
+    <a href="{{ url_for('index') }}">Home</a>
+    <a href="{{ url_for('events') }}">Explore Events</a>
+    <a href="{{ url_for('index') }}#about">About</a>
+    <a href="{{ url_for('index') }}#contact">Contact</a>
+    <a href="{{ url_for('verify') }}">Verify Certificate</a>
+    {% if g.user %}
+      <a class="btn small" href="{{ url_for('admin_panel' if g.user.role == 'admin' else 'dashboard') }}">Dashboard</a>
+      <a class="btn small ghost" href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Student Login</a>
+      <a class="btn small" href="{{ url_for('register') }}">Register</a>
+    {% endif %}
+  </nav>
+  <button class="theme-btn" id="theme" type="button" title="Switch dark / light mode"></button>
+  <button class="icon-btn menu" id="menu" title="Menu">☰</button>
+</header>
+
+<div class="toasts">{% for cat, m in get_flashed_messages(with_categories=true) %}<div class="toast {{ cat }}">{{ '✅' if cat == 'ok' else '⚠️' }} {{ m }}</div>{% endfor %}</div>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  <div class="foot-grid">
+    <div><strong>EventHub</strong><p>Student Event Management System. Discover events, get QR tickets and earn certificates.</p></div>
+    <div><strong>Explore</strong><a href="{{ url_for('index') }}">Home</a><a href="{{ url_for('events') }}">Explore Events</a><a href="{{ url_for('verify') }}">Verify Certificate</a></div>
+    <div><strong>Account</strong><a href="{{ url_for('login') }}">Student Login</a><a href="{{ url_for('register') }}">Student Registration</a><a href="{{ url_for('login', role='admin') }}">Admin Login</a></div>
+    <div><strong>Contact</strong><p>Student Activity Centre, Main Campus<br>events@eventhub.example<br>+91 80 0000 0000</p></div>
+  </div>
+  <p class="copy">© EventHub</p>
+</footer>
+<script src="{{ url_for('static', filename='app.js') }}?v=3"></script>
+</body>
+</html>

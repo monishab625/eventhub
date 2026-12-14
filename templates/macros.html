@@ -1,0 +1,18 @@
+{% macro card(e) %}
+<a class="card event" href="{{ url_for('event_detail', id=e.id) }}">
+  <div class="banner cat-{{ e.category|lower }}">
+    <span class="tag">{{ e.category }}</span>
+    {% if e.completed %}<span class="tag done">Completed</span>{% endif %}
+    <span class="big">{{ ICONS[e.category] }}</span>
+  </div>
+  <div class="card-body">
+    <p class="date">📅 {{ e.start|dt }}</p>
+    <h3>{{ e.title }}</h3>
+    <p class="muted">📍 {{ e.venue }}</p>
+    <p class="muted row">
+      <span>👥 {% if e.completed %}{{ e.reg_count }} registered{% else %}{{ e.seats_left }} seats left{% endif %}</span>
+      {% if e.avg_rating %}<span>⭐ {{ e.avg_rating }} ({{ e.fb_count }})</span>{% endif %}
+    </p>
+  </div>
+</a>
+{% endmacro %}

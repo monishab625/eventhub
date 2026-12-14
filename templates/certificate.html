@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Certificate – {{ c.name }}{% endblock %}
+{% block content %}
+<section class="cert-wrap">
+  <div class="cert">
+    <p>EventHub</p>
+    <h1>Certificate of Participation</h1>
+    <p>This is to certify that</p>
+    <h2>{{ c.name }}</h2>
+    <p>USN {{ c.usn }} · {{ c.dept }}</p>
+    <p>has successfully participated in</p>
+    <h3>{{ c.title }}</h3>
+    <p>held on {{ c.start|dt }}</p>
+    <p class="code">Certificate ID: {{ c.code }}</p>
+    <p class="muted">Verify at {{ request.host_url }}verify?code={{ c.code }}</p>
+  </div>
+  <button class="btn noprint" onclick="window.print()">Print / Save as PDF</button>
+</section>
+{% endblock %}

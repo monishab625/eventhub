@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Admin' if admin else 'Student' }} Login – EventHub{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="panel big-radius">
+    <div class="tabs">
+      <a class="{{ '' if admin else 'on' }}" href="{{ url_for('login', role='student') }}">Student</a>
+      <a class="{{ 'on' if admin }}" href="{{ url_for('login', role='admin') }}">Admin</a>
+    </div>
+    <h1>{{ 'Admin Login' if admin else 'Student Login' }}</h1>
+    <p class="muted">{{ 'Sign in with your admin email.' if admin else 'Sign in with your USN or email.' }}</p>
+    <form method="post" action="{{ url_for('login', role='admin' if admin else 'student') }}" class="form">
+      <label>{{ 'Admin email' if admin else 'USN or email' }}<input name="ident" required autofocus></label>
+      <label>Password<input name="password" type="password" required></label>
+      <button class="btn block">Sign in as {{ 'Admin' if admin else 'Student' }}</button>
+    </form>
+    <p class="muted center">New here? <a href="{{ url_for('register', role='admin' if admin else 'student') }}">Create {{ 'an admin' if admin else 'an' }} account</a></p>
+  </div>
+</section>
+{% endblock %}
